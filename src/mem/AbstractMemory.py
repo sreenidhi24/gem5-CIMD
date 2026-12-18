@@ -85,3 +85,15 @@ class AbstractMemory(ClockedObject):
         "with multiple `System` objects without a "
         "`SysBridge`.",
     )
+
+    # CIM-FAULT: added (both parameters below)
+    fault_file = Param.String(
+        "",
+        "Mock fault file for row operations (see mem/fault_model.hh); "
+        "empty = no fault injection",
+    )
+    fault_print_words = Param.Unsigned(
+        4,
+        "How many 64-bit words of each value the fault model prints "
+        "(0 = none)",
+    )

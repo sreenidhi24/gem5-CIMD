@@ -1,0 +1,5 @@
+# MOCK DATA
+# physical_row_address fault_probability [bit_position ...]
+0x10000000 1.0000 40
+0x10002000 1.0000 83
+0x10004000 1.0000 167

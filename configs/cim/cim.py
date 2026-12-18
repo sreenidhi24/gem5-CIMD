@@ -26,6 +26,19 @@ def addOptions(parser):
         help="CPU model: 'timing' (X86TimingSimpleCPU, in-order) or "
         "'o3' (X86O3CPU, out-of-order). PIM RowOps are supported on both.",
     )
+    # CIM-FAULT: added (the two options below)
+    parser.add_option(
+        "--fault-file",
+        type="string",
+        default="",
+        help="Mock fault file for row operations (empty = no fault injection)",
+    )
+    parser.add_option(
+        "--fault-print-words",
+        type="int",
+        default=4,
+        help="How many 64-bit words of each value the fault model prints",
+    )
 
 
 # Parse options up front so the CPU model can be selected below.
@@ -77,6 +90,9 @@ system.mem_ctrl = MemCtrl()
 system.mem_ctrl.dram = DDR4_2400_8x8()
 system.mem_ctrl.dram.range = system.mem_ranges[0]
 system.mem_ctrl.dram.addr_mapping = "RaBaSuRoCh"
+# CIM-FAULT: added (the two lines below)
+system.mem_ctrl.dram.fault_file = options.fault_file
+system.mem_ctrl.dram.fault_print_words = options.fault_print_words
 system.mem_ctrl.port = system.membus.mem_side_ports
 # system.mem_ctrl.turnPolicy = QoSTurnaroundPolicyIdeal() # Switch BusState depending on which of ReadQueue/WriteQueue have still elements inside
 # system.mem_ctrl.turnPolicy = None

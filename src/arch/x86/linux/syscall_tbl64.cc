@@ -41,6 +41,7 @@
 #include "arch/x86/linux/linux.hh"
 #include "arch/x86/linux/se_workload.hh"
 #include "arch/x86/linux/syscalls.hh"
+#include "sim/cim_vtop.hh"
 #include "sim/syscall_emul.hh"
 
 namespace gem5
@@ -418,6 +419,7 @@ SyscallDescTable<EmuLinux::SyscallABI64> EmuLinux::syscallDescs64 = {
     { 450, "set_mempolicy_home_node" },
      // new syscall for CIM
     { 500, "mmap_cim_func", mmapCIMFunc<X86Linux64>},
+    { 501, "cim_vtop", cimVtoPFunc<X86Linux64>},
 };
 
 } // namespace X86ISA

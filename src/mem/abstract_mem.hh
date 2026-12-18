@@ -47,6 +47,7 @@
 #define __MEM_ABSTRACT_MEMORY_HH__
 
 #include "mem/backdoor.hh"
+#include "mem/fault_model.hh"  // CIM-FAULT: added
 #include "mem/port.hh"
 #include "params/AbstractMemory.hh"
 #include "sim/clocked_object.hh"
@@ -369,6 +370,9 @@ class AbstractMemory : public ClockedObject
     void functionalAccess(PacketPtr pkt);
 
 	void perform_rowop(uint64_t* dst, const uint64_t* src1, const uint64_t* src2, const uint64_t* mask, size_t num_elements, size_t elem_bitwidth, Request::RowOp op);
+
+    // CIM-FAULT: added
+    FaultModel faultModel;
 };
 
 } // namespace memory

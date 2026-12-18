@@ -73,6 +73,10 @@ AbstractMemory::AbstractMemory(const Params &p) :
     panic_if(!range.valid() || !range.size(),
              "Memory range %s must be valid with non-zero size.",
              range.to_string());
+
+    // CIM-FAULT: added (the two lines below)
+    faultModel.setPrintWords(p.fault_print_words);
+    faultModel.load(p.fault_file);
 }
 
 void
@@ -454,6 +458,23 @@ AbstractMemory::access(PacketPtr pkt)
 
         // perform actual ROWOP in memory
 		int num_bytes=(num_elements*elem_bitwidth)/8;
+
+        // CIM-FAULT: added. The loops below move dest/src1/src2 forward, so
+        // keep the start. Sources are printed before the operation, since
+        // an in-place operation overwrites them.
+        uint64_t *dest_start = dest;
+        const bool inject = faultModel.enabled() &&
+                            addrs->op != Request::ROWTRSP_INIT;
+        if (inject) {
+            inform("FaultModel: rowop %d, dest %#x, size=%d n=%d "
+                   "(%d bytes)\n", addrs->op, addrs->dest, num_elements,
+                   elem_bitwidth, num_bytes);
+            faultModel.printValue("src1         ", (const uint8_t*)src1,
+                                  num_bytes);
+            if (src2)
+                faultModel.printValue("src2         ",
+                                      (const uint8_t*)src2, num_bytes);
+        }
         switch (addrs->op) {
 			// TODO: AND,OR,XOR are actually *reductions* !
             case Request::ROWAND:
@@ -483,6 +504,10 @@ AbstractMemory::access(PacketPtr pkt)
 				perform_rowop(dest, src1, src2, mask, num_elements, elem_bitwidth, addrs->op);
 				break;
         }
+        // CIM-FAULT: added
+        if (inject)
+            faultModel.applyToDest(addrs->dest, (uint8_t*)dest_start,
+                                   num_bytes, elem_bitwidth);
         if (pkt->needsResponse()) {
             pkt->makeResponse();
         }
